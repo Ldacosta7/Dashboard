@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analyse Branches</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+    <link rel="stylesheet" href="dashboard_style.css">
+</head>
+
+<body>
+    <main class="dashboard-container">
+        <header class="header">
+            <div class="header-top">
+                <div class="logo-container">
+                    <img id="logoImage" class="logo-image" src="Yamaha-Logo.png" alt="Logo">
+                </div>
+                <h1 class="header-title" id="groupName">Dashboard - Groupe Yamaha</h1>
+            </div>
+            <div class="header-info">
+                <div class="info-card">
+                    <div class="info-label">
+                        Période d'analyse
+                    </div>
+                    <div class="info-value" id="analysisPeriod">
+                        2024
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">
+                        Nombre de branches
+                    </div>
+                    <div class="info-value">
+                        5
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">
+                        CA Total Groupe
+                    </div>
+                    <div class="info-value">
+                        847 M€
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    Performance Globale
+                </div>
+                <div class="kpi-value">
+                    78/100
+                </div>
+                <div class="kpi-trend positive"><span>▲</span> <span>+5 pts vs N-1</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    Croissance CA
+                </div>
+                <div class="kpi-value">
+                    +12.4%
+                </div>
+                <div class="kpi-trend positive"><span>▲</span> <span>vs N-1</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    Rentabilité Moyenne
+                </div>
+                <div class="kpi-value">
+                    18.7%
+                </div>
+                <div class="kpi-trend positive"><span>▲</span> <span>+2.3 pts</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    Effectif Total
+                </div>
+                <div class="kpi-value">
+                    8 450
+                </div>
+                <div class="kpi-trend positive"><span>▲</span> <span>+8.2%</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="legend">
+            <h2 class="legend-title">Branches du Groupe</h2>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #4B1E78;"></div><span>Industrie</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #0A0A0A;"></div><span>Services</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #C0C0C0;"></div><span>Tech &amp; Digital</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #F4F4F4; border: 1px solid #C0C0C0;"></div>
+                    <span>Énergie</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #A64AC9;"></div><span>Retail</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="charts-grid">
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title" id="speedometerTitle">Performance Globale du Groupe</h3>
+                    <p class="chart-subtitle">Score de performance consolidé</p>
+                </div>
+                <div class="chart-content">
+                    <canvas id="speedometerChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title" id="pieTitle">Répartition du CA par Branche</h3>
+                    <p class="chart-subtitle">Distribution du chiffre d'affaires 2024</p>
+                </div>
+                <div class="chart-content">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title" id="barTitle">Évolution CA par Branche</h3>
+                    <p class="chart-subtitle">Chiffre d'affaires trimestriel (M€)</p>
+                </div>
+                <div class="chart-content">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title" id="radarTitle">Performance Multi-Critères</h3>
+                    <p class="chart-subtitle">Analyse comparative des branches</p>
+                </div>
+                <div class="chart-content">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card" style="grid-column: 1 / -1;">
+                <div class="chart-header">
+                    <h3 class="chart-title" id="sankeyTitle">Flux de Revenus entre Branches</h3>
+                    <p class="chart-subtitle">Visualisation des transferts inter-branches</p>
+                </div>
+                <div class="sankey-controls"><label for="sankeyCategory">Catégorie de flux :</label> <select
+                        id="sankeyCategory">
+                        <option value="revenue">Revenus globaux</option>
+                        <option value="investment">Investissements</option>
+                        <option value="resources">Ressources humaines</option>
+                        <option value="projects">Projets inter-branches</option>
+                    </select>
+                </div>
+                <div class="chart-content" style="height: 450px;">
+                    <canvas id="sankeyChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-sankey@0.12.0/dist/chartjs-chart-sankey.min.js"></script>
+    <script>
+        const defaultConfig = {
+            group_name: "Groupe Excellence International",
+            analysis_period: "2024",
+            speedometer_title: "Performance Globale du Groupe",
+            pie_title: "Répartition du CA par Branche",
+            bar_title: "Évolution CA par Branche",
+            radar_title: "Performance Multi-Critères",
+            sankey_title: "Flux de Revenus entre Branches",
+            background_color: "#4B1E78",
+            surface_color: "#F4F4F4",
+            text_color: "#0A0A0A",
+            primary_action_color: "#A64AC9",
+            secondary_action_color: "#C0C0C0",
+            font_family: "Segoe UI",
+            font_size: 16
+        };
+
+        // Données des branches
+        const branches = ['Industrie', 'Services', 'Tech & Digital', 'Énergie', 'Retail'];
+        const branchColors = ['#4B1E78', '#0A0A0A', '#C0C0C0', '#F4F4F4', '#A64AC9'];
+
+        let charts = {};
+
+        // Fonction pour créer le speedomètre
+        function createSpeedometer() {
+            const ctx = document.getElementById('speedometerChart').getContext('2d');
+
+            if (charts.speedometer) {
+                charts.speedometer.destroy();
+            }
+
+            charts.speedometer = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [78, 22],
+                        backgroundColor: ['#A64AC9', '#C0C0C0'],
+                        borderWidth: 0,
+                        circumference: 180,
+                        rotation: 270
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    cutout: '75%'
+                },
+                plugins: [{
+                    id: 'speedometerText',
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const centerX = chart.width / 2;
+                        const centerY = chart.height / 1.5;
+
+                        ctx.save();
+                        ctx.font = 'bold 48px Segoe UI';
+                        ctx.fillStyle = '#2d3748';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('78', centerX, centerY - 20);
+
+                        ctx.font = '18px Segoe UI';
+                        ctx.fillStyle = '#718096';
+                        ctx.fillText('/ 100', centerX, centerY + 20);
+
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        // Fonction pour créer le camembert
+        function createPieChart() {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+
+            if (charts.pie) {
+                charts.pie.destroy();
+            }
+
+            charts.pie = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: branches,
+                    datasets: [{
+                        data: [254, 212, 169, 127, 85],
+                        backgroundColor: branchColors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value} M€ (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fonction pour créer le graphique à bâtons
+        function createBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+
+            if (charts.bar) {
+                charts.bar.destroy();
+            }
+
+            charts.bar = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['T1 2024', 'T2 2024', 'T3 2024', 'T4 2024'],
+                    datasets: branches.map((branch, index) => ({
+                        label: branch,
+                        data: [
+                            60 + Math.random() * 10,
+                            65 + Math.random() * 10,
+                            70 + Math.random() * 10,
+                            75 + Math.random() * 10
+                        ],
+                        backgroundColor: branchColors[index],
+                        borderRadius: 4
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(1)} M€`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return value + ' M€';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fonction pour créer le radar
+        function createRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+
+            if (charts.radar) {
+                charts.radar.destroy();
+            }
+
+            charts.radar = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['CA', 'Rentabilité', 'Innovation', 'Parts Marché', 'Effectifs', 'Croissance'],
+                    datasets: branches.map((branch, index) => ({
+                        label: branch,
+                        data: [
+                            70 + Math.random() * 20,
+                            65 + Math.random() * 25,
+                            60 + Math.random() * 30,
+                            55 + Math.random() * 35,
+                            75 + Math.random() * 15,
+                            68 + Math.random() * 22
+                        ],
+                        backgroundColor: branchColors[index] + '33',
+                        borderColor: branchColors[index],
+                        borderWidth: 2,
+                        pointBackgroundColor: branchColors[index],
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: branchColors[index]
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Données pour le Sankey par catégorie
+        const sankeyData = {
+            revenue: [
+                { from: 'Industrie', to: 'Centre A', flow: 120 },
+                { from: 'Industrie', to: 'Centre B', flow: 80 },
+                { from: 'Services', to: 'Centre A', flow: 100 },
+                { from: 'Services', to: 'Centre C', flow: 65 },
+                { from: 'Tech & Digital', to: 'Centre B', flow: 95 },
+                { from: 'Tech & Digital', to: 'Centre C', flow: 45 },
+                { from: 'Énergie', to: 'Centre A', flow: 70 },
+                { from: 'Énergie', to: 'Centre B', flow: 35 },
+                { from: 'Retail', to: 'Centre C', flow: 55 },
+                { from: 'Retail', to: 'Centre A', flow: 30 }
+            ],
+            investment: [
+                { from: 'Industrie', to: 'R&D', flow: 45 },
+                { from: 'Industrie', to: 'Infrastructure', flow: 65 },
+                { from: 'Services', to: 'Formation', flow: 40 },
+                { from: 'Services', to: 'R&D', flow: 35 },
+                { from: 'Tech & Digital', to: 'R&D', flow: 85 },
+                { from: 'Tech & Digital', to: 'Innovation', flow: 55 },
+                { from: 'Énergie', to: 'Infrastructure', flow: 70 },
+                { from: 'Énergie', to: 'Transition', flow: 40 },
+                { from: 'Retail', to: 'Digital', flow: 45 },
+                { from: 'Retail', to: 'Formation', flow: 25 }
+            ],
+            resources: [
+                { from: 'Industrie', to: 'Production', flow: 1850 },
+                { from: 'Industrie', to: 'Support', flow: 450 },
+                { from: 'Services', to: 'Commercial', flow: 1200 },
+                { from: 'Services', to: 'Support', flow: 600 },
+                { from: 'Tech & Digital', to: 'IT', flow: 950 },
+                { from: 'Tech & Digital', to: 'Innovation', flow: 650 },
+                { from: 'Énergie', to: 'Production', flow: 850 },
+                { from: 'Énergie', to: 'Support', flow: 350 },
+                { from: 'Retail', to: 'Commercial', flow: 1450 },
+                { from: 'Retail', to: 'Logistique', flow: 400 }
+            ],
+            projects: [
+                { from: 'Industrie', to: 'Projet Alpha', flow: 15 },
+                { from: 'Tech & Digital', to: 'Projet Alpha', flow: 25 },
+                { from: 'Services', to: 'Projet Beta', flow: 18 },
+                { from: 'Énergie', to: 'Projet Beta', flow: 12 },
+                { from: 'Tech & Digital', to: 'Projet Gamma', flow: 22 },
+                { from: 'Retail', to: 'Projet Gamma', flow: 14 },
+                { from: 'Industrie', to: 'Projet Delta', flow: 20 },
+                { from: 'Services', to: 'Projet Delta', flow: 16 },
+                { from: 'Énergie', to: 'Projet Epsilon', flow: 11 },
+                { from: 'Retail', to: 'Projet Epsilon', flow: 9 }
+            ]
+        };
+
+        // Fonction pour créer le Sankey
+        function createSankeyChart(category = 'revenue') {
+            const ctx = document.getElementById('sankeyChart').getContext('2d');
+
+            if (charts.sankey) {
+                charts.sankey.destroy();
+            }
+
+            const data = sankeyData[category];
+
+            charts.sankey = new Chart(ctx, {
+                type: 'sankey',
+                data: {
+                    datasets: [{
+                        data: data,
+                        colorFrom: (c) => {
+                            const fromIndex = branches.indexOf(c.dataset.data[c.dataIndex].from);
+                            return fromIndex !== -1 ? branchColors[fromIndex] : '#cbd5e0';
+                        },
+                        colorTo: (c) => {
+                            const fromIndex = branches.indexOf(c.dataset.data[c.dataIndex].from);
+                            return fromIndex !== -1 ? branchColors[fromIndex] + '80' : '#cbd5e0';
+                        },
+                        colorMode: 'gradient',
+                        size: 'max',
+                        labels: {
+                            from: 'from',
+                            to: 'to',
+                            flow: 'flow'
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const data = context.raw;
+                                    const unit = category === 'resources' ? ' employés' :
+                                        category === 'projects' ? ' projets' : ' M€';
+                                    return `${data.from} → ${data.to}: ${data.flow}${unit}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gestionnaire de changement de catégorie Sankey
+        document.getElementById('sankeyCategory').addEventListener('change', (e) => {
+            createSankeyChart(e.target.value);
+        });
+
+        // Fonction pour mettre à jour la configuration
+        async function onConfigChange(config) {
+            const groupNameEl = document.getElementById('groupName');
+            const analysisPeriodEl = document.getElementById('analysisPeriod');
+            const speedometerTitleEl = document.getElementById('speedometerTitle');
+            const pieTitleEl = document.getElementById('pieTitle');
+            const barTitleEl = document.getElementById('barTitle');
+            const radarTitleEl = document.getElementById('radarTitle');
+            const sankeyTitleEl = document.getElementById('sankeyTitle');
+
+            groupNameEl.textContent = config.group_name || defaultConfig.group_name;
+            analysisPeriodEl.textContent = config.analysis_period || defaultConfig.analysis_period;
+            speedometerTitleEl.textContent = config.speedometer_title || defaultConfig.speedometer_title;
+            pieTitleEl.textContent = config.pie_title || defaultConfig.pie_title;
+            barTitleEl.textContent = config.bar_title || defaultConfig.bar_title;
+            radarTitleEl.textContent = config.radar_title || defaultConfig.radar_title;
+            sankeyTitleEl.textContent = config.sankey_title || defaultConfig.sankey_title;
+
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+            document.body.style.fontFamily = `${fontFamily}, sans-serif`;
+
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+            document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${primaryActionColor} 100%)`;
+
+            const dashboardContainer = document.querySelector('.dashboard-container');
+            dashboardContainer.style.background = surfaceColor;
+
+            const allText = document.querySelectorAll('.kpi-value, .chart-title, .legend-title');
+            allText.forEach(el => {
+                el.style.color = textColor;
+            });
+
+            const kpiLabels = document.querySelectorAll('.kpi-label');
+            kpiLabels.forEach(el => {
+                el.style.color = textColor;
+            });
+
+            const header = document.querySelector('.header');
+            header.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${primaryActionColor} 100%)`;
+            header.style.color = surfaceColor;
+        }
+
+        // Initialisation des graphiques
+        function initCharts() {
+            createSpeedometer();
+            createPieChart();
+            createBarChart();
+            createRadarChart();
+            createSankeyChart('revenue');
+        }
+
+        // Initialisation de l'SDK et des graphiques
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                            set: (value) => {
+                                config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || defaultConfig.font_family,
+                        set: (value) => {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || defaultConfig.font_size,
+                        set: (value) => {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["group_name", config.group_name || defaultConfig.group_name],
+                    ["analysis_period", config.analysis_period || defaultConfig.analysis_period],
+                    ["speedometer_title", config.speedometer_title || defaultConfig.speedometer_title],
+                    ["pie_title", config.pie_title || defaultConfig.pie_title],
+                    ["bar_title", config.bar_title || defaultConfig.bar_title],
+                    ["radar_title", config.radar_title || defaultConfig.radar_title],
+                    ["sankey_title", config.sankey_title || defaultConfig.sankey_title]
+                ])
+            });
+        }
+
+        // Initialiser les graphiques au chargement
+        initCharts();
+
+        // Redimensionner les graphiques si la fenêtre change de taille
+        window.addEventListener('resize', () => {
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.resize();
+            });
+        });
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9a0f3fe6b7fe1661',t:'MTc2MzU1MDUwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
