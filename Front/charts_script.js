@@ -1,7 +1,101 @@
-function getDataJson(){
-    const jsonData = data;
+jsonData = [];
+
+function getDataJson(jsonData){
+    jsonData = data;
+    refresh();
+    return jsonData;
 }
 
+function refresh(){
+    location.reload();
+}
+
+// Fonction pour calculer la moyenne d'articles par catégorie
+function moyenneArticlesParCategorie(){
+    const nbreArticlesCategories = data.nbreArticlesCategories.values[0];
+    let totalArticles = 0;
+    let totalCategories = nbreArticlesCategories.length;
+    console.log("Total Categories: " + totalCategories);
+    console.log("Nombre d'articles par catégorie: ", nbreArticlesCategories);
+    nbreArticlesCategories.forEach(category => {
+        const key = Object.keys(category)[0];
+        console.log("Catégorie: " + key + ", Articles: " + category[key]);
+        totalArticles += category[key];
+    });
+    console.log("Total Articles: " + totalArticles);
+    console.log("Moyenne Articles par Catégorie: " + (totalArticles / totalCategories).toFixed(2));
+    return (totalArticles / totalCategories).toFixed(2);
+}
+
+
+function getNbrArticleParCategorie(){
+    const articlesParCategories = data.nbreArticlesCategories.values[0];
+    return articlesParCategories.map(categories => Object.values(categories)[0]);
+}
+
+// Fonction pour obtenir le top 5 des magasins avec le plus d'articles
+function getTop5Magasin(){
+    const tableauObjets = data.nbreArticlesMagasin.values[0];
+
+    const tableau = tableauObjets.map((obj, index) => {
+        return { magasin: index + 1, valeur: Object.values(obj)[0] };
+    });
+
+    const tries = [...tableau].sort((a, b) => b.valeur - a.valeur);
+
+    const top5 = tries.slice(0, 5);
+
+    const autres = tries.slice(5).reduce((acc, item) => acc + item.valeur, 0);
+
+    top5.push({
+        magasin: "Autres",
+        valeur: autres
+    });
+
+    return top5;
+}
+
+// Fonction pour générer les datas du top 5 mensuel
+function getTop5MensualData() {
+    const top5 = getTop5Magasin();
+
+    const top5ids = top5.filter(item => item.magasin != 'Autres').map(item => item.magasin);
+    const tableauMensuel = data.listeMagasinsProduitsMensuel.values[0];
+
+    const resultat = top5ids.map(id => {
+        const index = id - 1;
+        return [id, tableauMensuel[index]];
+    });
+    console.log(resultat);
+    return resultat;
+}
+
+
+// Fonction pour récupérer les datas du sankey proprement
+function getSankeyData() {
+    const sankeyDataCharts = data.sankeeyChart.values[0];
+
+    const allData = sankeyDataCharts.map(({ from, to, flow }) => {
+        const [typeFrom, idFrom] = from.split('|');
+        const [typeTo, idTo] = to.split('|');
+
+        const labelFrom = typeFrom === "mag" ? `Magasin ${idFrom}` : typeFrom;
+        const labelTo = typeTo === "cat" ? `Catégorie ${idTo}` : typeTo;
+
+        return { from: labelFrom, to: labelTo, flow };
+    });
+
+    allData.sort((a, b) => {
+        const numA = parseInt(a.from.replace('Magasin ', ''), 10);
+        const numB = parseInt(b.from.replace('Magasin ', ''), 10);
+        return numA - numB;
+    });
+    console.log(allData);
+    return allData;
+}
+
+
+// Configuration par défaut
 const defaultConfig = {
     group_name: "Dashboard - Groupe Yamaha",
     analysis_period: data.infos_generales.values[0].date_debut + " à " + data.infos_generales.values[0].date_fin,
@@ -26,22 +120,23 @@ const defaultConfig = {
 document.getElementById('analysisPeriod').textContent = defaultConfig.analysis_period;
 document.getElementById('groupName').textContent = defaultConfig.group_name;
 document.getElementById('numberOfCategories').textContent = defaultConfig.numberOfCategories;
-document.getElementById('numberOfStores').textContent = defaultConfig.numberOfStoresLabel;
-document.getElementById('numberOfCreators').textContent = defaultConfig.numberOfCreators;
+document.getElementById('numberOfStores').textContent = data.magasinsTotaux.values[0];
+document.getElementById('numberOfCreators').textContent = data.nbreFabricateurs.values[0];
 document.getElementById('numberOfProducts').textContent = data.produitsTotaux.values[0];
 document.getElementById('numberOfProductInSale').textContent = data.produitsEnVenteTotaux.values[0];
-document.getElementById('averageOfProducts').textContent = (data.produitsEnVenteTotaux.values[0]/data.produitsTotaux.values[0]*100).toFixed(2) + "% de produits en vente";
-
+document.getElementById('averageOfProducts').textContent = ((data.produitsEnVenteTotaux.values[0]/data.produitsTotaux.values[0])*100).toFixed(2) + "% de produits en vente";
+document.getElementById('averageProductsPerCategory').textContent = moyenneArticlesParCategorie();
 // Données des branches
 const branches = ['Industrie', 'Services', 'Tech & Digital', 'Énergie', 'Retail'];
-const branchColors = ['#4B1E78', '#0A0A0A', '#C0C0C0', '#F4F4F4', '#A64AC9'];
+const branchColors = ['#4B1E78', '#0A0A0A', '#C0C0C0', '#7C0A02', '#A64AC9'];
 
 let charts = {};
+
 
 // Fonction pour créer le speedomètre
 function createSpeedometer() {
     const ctx = document.getElementById('speedometerChart').getContext('2d');
-
+    const moyenneProduitsEnVente = ((data.produitsEnVenteTotaux.values[0]/data.produitsTotaux.values[0])*100).toFixed(2);
     if (charts.speedometer) {
         charts.speedometer.destroy();
     }
@@ -50,7 +145,7 @@ function createSpeedometer() {
         type: 'doughnut',
         data: {
             datasets: [{
-                data: [78, 22],
+                data: [moyenneProduitsEnVente,99.75],
                 backgroundColor: ['#A64AC9', '#C0C0C0'],
                 borderWidth: 0,
                 circumference: 180,
@@ -62,13 +157,13 @@ function createSpeedometer() {
             maintainAspectRatio: true,
             plugins: {
                 legend: {
-                    display: false
+                    display: true
                 },
                 tooltip: {
                     enabled: false
                 }
             },
-            cutout: '75%'
+            cutout: '90%'
         },
         plugins: [{
             id: 'speedometerText',
@@ -82,12 +177,7 @@ function createSpeedometer() {
                 ctx.fillStyle = '#2d3748';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('78', centerX, centerY - 20);
-
-                ctx.font = '18px Segoe UI';
-                ctx.fillStyle = '#718096';
-                ctx.fillText('/ 100', centerX, centerY + 20);
-
+                ctx.fillText(moyenneProduitsEnVente.toString() + "%", centerX, centerY - 20);
                 ctx.restore();
             }
         }]
@@ -97,7 +187,9 @@ function createSpeedometer() {
 // Fonction pour créer le camembert
 function createPieChart() {
     const ctx = document.getElementById('pieChart').getContext('2d');
-
+    let top5Magasins = getTop5Magasin();
+    const labels = top5Magasins.map(x => x.magasin);
+    const valeurs = top5Magasins.map(x => x.valeur);
     if (charts.pie) {
         charts.pie.destroy();
     }
@@ -105,9 +197,9 @@ function createPieChart() {
     charts.pie = new Chart(ctx, {
         type: 'pie',
         data: {
-            labels: branches,
+            labels: labels,
             datasets: [{
-                data: [254, 212, 169, 127, 85],
+                data: valeurs,
                 backgroundColor: branchColors,
                 borderWidth: 2,
                 borderColor: '#ffffff'
@@ -133,7 +225,7 @@ function createPieChart() {
                             const value = context.parsed;
                             const total = context.dataset.data.reduce((a, b) => a + b, 0);
                             const percentage = ((value / total) * 100).toFixed(1);
-                            return `${label}: ${value} M€ (${percentage}%)`;
+                            return `${label} (95 magasins) : ${value} Produits en vente (${percentage}%)`;
                         }
                     }
                 }
@@ -145,6 +237,7 @@ function createPieChart() {
 // Fonction pour créer le graphique à bâtons
 function createBarChart() {
     const ctx = document.getElementById('barChart').getContext('2d');
+    const tableauTop5Mensuel = getTop5MensualData();
 
     if (charts.bar) {
         charts.bar.destroy();
@@ -153,52 +246,46 @@ function createBarChart() {
     charts.bar = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['T1 2024', 'T2 2024', 'T3 2024', 'T4 2024'],
-            datasets: branches.map((branch, index) => ({
-                label: branch,
-                data: [
-                    60 + Math.random() * 10,
-                    65 + Math.random() * 10,
-                    70 + Math.random() * 10,
-                    75 + Math.random() * 10
-                ],
-                backgroundColor: branchColors[index],
+            labels: [
+                'Janvier','Février','Mars','Avril','Mai','Juin',
+                'Juillet','Août','Septembre','Octobre','Novembre','Décembre'
+            ],
+
+            datasets: tableauTop5Mensuel.map(([magasin, dataMensuelle], index) => ({
+                label: `Magasin ${magasin}`,
+                data: dataMensuelle,
+                backgroundColor: branchColors[index % branchColors.length],
                 borderRadius: 4
             }))
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: true,
+
             plugins: {
                 legend: {
                     position: 'bottom',
                     labels: {
                         padding: 15,
-                        font: {
-                            size: 11
-                        }
+                        font: { size: 11 }
                     }
                 },
                 tooltip: {
                     callbacks: {
                         label: function (context) {
-                            return `${context.dataset.label}: ${context.parsed.y.toFixed(1)} M€`;
+                            return `${context.dataset.label}: ${context.parsed.y} unités`;
                         }
                     }
                 }
             },
+
             scales: {
-                x: {
-                    grid: {
-                        display: false
-                    }
-                },
+                x: { grid: { display: false } },
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        callback: function (value) {
-                            return value + ' M€';
-                        }
+                        callback: value => value
                     }
                 }
             }
@@ -206,9 +293,11 @@ function createBarChart() {
     });
 }
 
+
 // Fonction pour créer le radar
 function createRadarChart() {
     const ctx = document.getElementById('radarChart').getContext('2d');
+    const valeursCategories = getNbrArticleParCategorie();
 
     if (charts.radar) {
         charts.radar.destroy();
@@ -217,26 +306,24 @@ function createRadarChart() {
     charts.radar = new Chart(ctx, {
         type: 'radar',
         data: {
-            labels: ['CA', 'Rentabilité', 'Innovation', 'Parts Marché', 'Effectifs', 'Croissance'],
-            datasets: branches.map((branch, index) => ({
-                label: branch,
-                data: [
-                    70 + Math.random() * 20,
-                    65 + Math.random() * 25,
-                    60 + Math.random() * 30,
-                    55 + Math.random() * 35,
-                    75 + Math.random() * 15,
-                    68 + Math.random() * 22
-                ],
-                backgroundColor: branchColors[index] + '33',
-                borderColor: branchColors[index],
+            labels: [
+                'Catégorie 1', 'Catégorie 2', 'Catégorie 3', 'Catégorie 4', 'Catégorie 5',
+                'Catégorie 6', 'Catégorie 7', 'Catégorie 8', 'Catégorie 9', 'Catégorie 10'
+            ],
+
+            datasets: [{
+                label: "Articles par catégorie",
+                data: valeursCategories,
+                backgroundColor: branchColors[0] + '33',
+                borderColor: branchColors[0],
                 borderWidth: 2,
-                pointBackgroundColor: branchColors[index],
+                pointBackgroundColor: branchColors[0],
                 pointBorderColor: '#fff',
                 pointHoverBackgroundColor: '#fff',
-                pointHoverBorderColor: branchColors[index]
-            }))
+                pointHoverBorderColor: branchColors[0]
+            }]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: true,
@@ -245,86 +332,32 @@ function createRadarChart() {
                     position: 'bottom',
                     labels: {
                         padding: 15,
-                        font: {
-                            size: 11
-                        }
+                        font: { size: 11 }
                     }
                 }
             },
             scales: {
                 r: {
-                    beginAtZero: true,
-                    max: 100,
-                    ticks: {
-                        stepSize: 20
-                    }
+                    beginAtZero: true
                 }
             }
         }
     });
 }
 
+
 // Données pour le Sankey par catégorie
-const sankeyData = {
-    revenue: [
-        { from: 'Industrie', to: 'Centre A', flow: 120 },
-        { from: 'Industrie', to: 'Centre B', flow: 80 },
-        { from: 'Services', to: 'Centre A', flow: 100 },
-        { from: 'Services', to: 'Centre C', flow: 65 },
-        { from: 'Tech & Digital', to: 'Centre B', flow: 95 },
-        { from: 'Tech & Digital', to: 'Centre C', flow: 45 },
-        { from: 'Énergie', to: 'Centre A', flow: 70 },
-        { from: 'Énergie', to: 'Centre B', flow: 35 },
-        { from: 'Retail', to: 'Centre C', flow: 55 },
-        { from: 'Retail', to: 'Centre A', flow: 30 }
-    ],
-    investment: [
-        { from: 'Industrie', to: 'R&D', flow: 45 },
-        { from: 'Industrie', to: 'Infrastructure', flow: 65 },
-        { from: 'Services', to: 'Formation', flow: 40 },
-        { from: 'Services', to: 'R&D', flow: 35 },
-        { from: 'Tech & Digital', to: 'R&D', flow: 85 },
-        { from: 'Tech & Digital', to: 'Innovation', flow: 55 },
-        { from: 'Énergie', to: 'Infrastructure', flow: 70 },
-        { from: 'Énergie', to: 'Transition', flow: 40 },
-        { from: 'Retail', to: 'Digital', flow: 45 },
-        { from: 'Retail', to: 'Formation', flow: 25 }
-    ],
-    resources: [
-        { from: 'Industrie', to: 'Production', flow: 1850 },
-        { from: 'Industrie', to: 'Support', flow: 450 },
-        { from: 'Services', to: 'Commercial', flow: 1200 },
-        { from: 'Services', to: 'Support', flow: 600 },
-        { from: 'Tech & Digital', to: 'IT', flow: 950 },
-        { from: 'Tech & Digital', to: 'Innovation', flow: 650 },
-        { from: 'Énergie', to: 'Production', flow: 850 },
-        { from: 'Énergie', to: 'Support', flow: 350 },
-        { from: 'Retail', to: 'Commercial', flow: 1450 },
-        { from: 'Retail', to: 'Logistique', flow: 400 }
-    ],
-    projects: [
-        { from: 'Industrie', to: 'Projet Alpha', flow: 15 },
-        { from: 'Tech & Digital', to: 'Projet Alpha', flow: 25 },
-        { from: 'Services', to: 'Projet Beta', flow: 18 },
-        { from: 'Énergie', to: 'Projet Beta', flow: 12 },
-        { from: 'Tech & Digital', to: 'Projet Gamma', flow: 22 },
-        { from: 'Retail', to: 'Projet Gamma', flow: 14 },
-        { from: 'Industrie', to: 'Projet Delta', flow: 20 },
-        { from: 'Services', to: 'Projet Delta', flow: 16 },
-        { from: 'Énergie', to: 'Projet Epsilon', flow: 11 },
-        { from: 'Retail', to: 'Projet Epsilon', flow: 9 }
-    ]
-};
+const sankeyData = getSankeyData();
 
 // Fonction pour créer le Sankey
-function createSankeyChart(category = 'revenue') {
+function createSankeyChart() {
     const ctx = document.getElementById('sankeyChart').getContext('2d');
 
     if (charts.sankey) {
         charts.sankey.destroy();
     }
 
-    const data = sankeyData[category];
+    const data = getSankeyData();
 
     charts.sankey = new Chart(ctx, {
         type: 'sankey',
@@ -333,35 +366,27 @@ function createSankeyChart(category = 'revenue') {
                 data: data,
                 colorFrom: (c) => {
                     const fromIndex = branches.indexOf(c.dataset.data[c.dataIndex].from);
-                    return fromIndex !== -1 ? branchColors[fromIndex] : '#cbd5e0';
+                    return fromIndex !== -1 ? branchColors[fromIndex] : '#A64AC9';
                 },
                 colorTo: (c) => {
                     const fromIndex = branches.indexOf(c.dataset.data[c.dataIndex].from);
-                    return fromIndex !== -1 ? branchColors[fromIndex] + '80' : '#cbd5e0';
+                    return fromIndex !== -1 ? branchColors[fromIndex] + '80' : '#A64AC9';
                 },
                 colorMode: 'gradient',
                 size: 'max',
-                labels: {
-                    from: 'from',
-                    to: 'to',
-                    flow: 'flow'
-                }
+                labels: { from: 'from', between: 'between', to: 'to', flow: 'flow' }
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: true,
             plugins: {
-                legend: {
-                    display: false
-                },
+                legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        label: function (context) {
+                        label: function(context) {
                             const data = context.raw;
-                            const unit = category === 'resources' ? ' employés' :
-                                category === 'projects' ? ' projets' : ' M€';
-                            return `${data.from} → ${data.to}: ${data.flow}${unit}`;
+                            return `${data.from} → ${data.to} : ${data.flow} unités`;
                         }
                     }
                 }
@@ -369,11 +394,6 @@ function createSankeyChart(category = 'revenue') {
         }
     });
 }
-
-// Gestionnaire de changement de catégorie Sankey
-document.getElementById('sankeyCategory').addEventListener('change', (e) => {
-    createSankeyChart(e.target.value);
-});
 
 // Fonction pour mettre à jour la configuration
 async function onConfigChange(config) {

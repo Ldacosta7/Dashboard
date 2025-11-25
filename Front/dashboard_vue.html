@@ -76,59 +76,26 @@
                 <div class="kpi-value">
                     <span id="numberOfProductInSale"></span>
                 </div>
-                <div class="kpi-trend positive"><span id="averageOfProducts"></span>
-                </div>
+                <div class="kpi-trend negative"><span id="averageOfProducts"></span>
+                </div>  
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">
-                    Rentabilité Moyenne
+                    Moyenne de produits par catégorie
                 </div>
                 <div class="kpi-value">
-                    18.7%
+                    <span id="averageProductsPerCategory"></span>
                 </div>
-                <div class="kpi-trend positive"><span>▲</span> <span>+2.3 pts</span>
-                </div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">
-                    Effectif Total
-                </div>
-                <div class="kpi-value">
-                    8 450
-                </div>
-                <div class="kpi-trend positive"><span>▲</span> <span>+8.2%</span>
-                </div>
-            </div>
-        </section>
-        
-        <section class="legend">
-            <h2 class="legend-title">Branches du Groupe</h2>
-            <div class="legend-items">
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #4B1E78;"></div><span>Industrie</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #0A0A0A;"></div><span>Services</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #C0C0C0;"></div><span>Tech &amp; Digital</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #F4F4F4; border: 1px solid #C0C0C0;"></div>
-                    <span>Énergie</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #A64AC9;"></div><span>Retail</span>
+                <div class="kpi-trend positive"><span></span>
                 </div>
             </div>
         </section>
         
         <section class="charts-grid">
-            
             <div class="chart-card">
                 <div class="chart-header">
                     <h3 class="chart-title" id="speedometerTitle">Performance Globale du Groupe</h3>
-                    <p class="chart-subtitle">Score de performance consolidé</p>
+                    <p class="chart-subtitle">Nombres d'articles en vente, en fonction du nombre d'articles produits</p>
                 </div>
                 <div class="chart-content">
                     <canvas id="speedometerChart"></canvas>
@@ -137,8 +104,8 @@
             
             <div class="chart-card">
                 <div class="chart-header">
-                    <h3 class="chart-title" id="pieTitle">Répartition du CA par Branche</h3>
-                    <p class="chart-subtitle">Distribution du chiffre d'affaires 2024</p>
+                    <h3 class="chart-title" id="pieTitle">Répartition des produits pour le top 5 du groupe et autres</h3>
+                    <p class="chart-subtitle">Distribution des produits top 5 magasins</p>
                 </div>
                 <div class="chart-content">
                     <canvas id="pieChart"></canvas>
@@ -147,8 +114,8 @@
             
             <div class="chart-card">
                 <div class="chart-header">
-                    <h3 class="chart-title" id="barTitle">Évolution CA par Branche</h3>
-                    <p class="chart-subtitle">Chiffre d'affaires trimestriel (M€)</p>
+                    <h3 class="chart-title" id="barTitle">Évolution des produits pour le top 5 magasin sur 12 mois</h3>
+                    <p class="chart-subtitle">Produits par magasin par mois</p>
                 </div>
                 <div class="chart-content">
                     <canvas id="barChart"></canvas>
@@ -172,14 +139,11 @@
                 </div>
                 <div class="sankey-controls"><label for="sankeyCategory">Catégorie de flux :</label> <select
                         id="sankeyCategory">
-                        <option value="revenue">Revenus globaux</option>
-                        <option value="investment">Investissements</option>
-                        <option value="resources">Ressources humaines</option>
-                        <option value="projects">Projets inter-branches</option>
+                        <option value="Flux">Flux</option>
                     </select>
                 </div>
-                <div class="chart-content" style="height: 450px;">
-                    <canvas id="sankeyChart"></canvas>
+                <div class="chart-content" style="height: 1500px;">
+                    <canvas id="sankeyChart" style="height: 1500px;"></canvas>
                 </div>
             </div>
         </section>
